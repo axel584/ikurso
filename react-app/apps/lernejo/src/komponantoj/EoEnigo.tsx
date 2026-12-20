@@ -4,7 +4,7 @@ import { useEffect, useImperativeHandle, useRef, useState, type ComponentRef, ty
 import { Pressable, Text, TextInput, View, type TextInputProps } from 'react-native'
 import { SUPERSIGNITAJ, xAlUnikodo } from '@/utiloj/eotajpu'
 import { koloroj, stiloj } from '@/stiloj'
-import { fokusSxangxo } from '@/utiloj/klavaro'
+import { fokusSxangxo, useLongaKampoMaks } from '@/utiloj/klavaro'
 
 // ce que l'écran peut faire du champ : lui redonner le focus (et donc ouvrir le clavier), par ex. au mot suivant
 export type EoEnigoRef = { focus: () => void }
@@ -18,6 +18,7 @@ type Props = Omit<TextInputProps, 'value' | 'onChangeText'> & {
 
 export function EoEnigo({ valoro, onSxangxo, x2u, onFocus, onBlur, onContentSizeChange, style, ref, ...aliaj }: Props) {
   const [fokuso, setFokuso] = useState(false)
+  const maks = useLongaKampoMaks()
   const elekto = useRef({ start: valoro.length, end: valoro.length })
   const enigo = useRef<ComponentRef<typeof TextInput>>(null)
   useImperativeHandle(ref, () => ({ focus: () => enigo.current?.focus() }), [])
@@ -45,7 +46,9 @@ export function EoEnigo({ valoro, onSxangxo, x2u, onFocus, onBlur, onContentSize
       <TextInput
         ref={enigo}
         {...aliaj}
-        style={[stiloj.enigo, style]}
+        // long texte pendant la frappe : le champ s'arrête au-dessus du clavier et de la rangée de lettres, son texte
+        // défile dedans (curseur toujours visible) ; hors frappe, il grandit pour tout montrer
+        style={[stiloj.enigo, style, fokuso && aliaj.multiline && maks !== undefined && { maxHeight: maks }]}
         value={valoro}
         onChangeText={sxangxi}
         onSelectionChange={(e) => {

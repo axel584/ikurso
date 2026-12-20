@@ -4,6 +4,7 @@
 import { useRef, useState } from 'react'
 import { Image, Pressable, Text, View } from 'react-native'
 import { useQueryClient } from '@tanstack/react-query'
+import { router } from 'expo-router'
 import type { Demando as DemandoT, Ekzerco as EkzercoT } from '@ikurso/api-client'
 import { retadreso } from '@/api/kliento'
 import { useRespondi } from '@/api/demandoj'
@@ -126,11 +127,15 @@ function Demando({ demando, typo, x2u, t, legebla }: { demando: DemandoT; typo: 
             {demando.poentoj ? <Text style={stiloj.eta}> ({demando.poentoj} {demando.poentoj > 1 ? 'poentoj' : 'poento'})</Text> : null}
           </Text>
           {demando.bildo && (
-            <Image
-              source={{ uri: retadreso(demando.bildo) }}
-              style={{ width: '100%', maxWidth: 400, aspectRatio: 4 / 3, alignSelf: 'center' }}
-              resizeMode="contain"
-            />
+            // touchée, l'image s'ouvre en plein écran pour être agrandie avec deux doigts
+            <Pressable
+              accessibilityRole="imagebutton"
+              accessibilityLabel="Agrandir l'image"
+              onPress={() => router.push({ pathname: '/bildo', params: { url: retadreso(demando.bildo!) } })}
+              style={{ width: '100%', maxWidth: 400, alignSelf: 'center' }}
+            >
+              <Image source={{ uri: retadreso(demando.bildo) }} style={{ width: '100%', aspectRatio: 4 / 3 }} resizeMode="contain" />
+            </Pressable>
           )}
           {demando.elektoj ? (
             <Elektoj demando={demando} legebla={legebla} registri={registri} />
@@ -174,11 +179,15 @@ function Kampo({
       valoro={valoro}
       onSxangxo={setValoro}
       x2u={x2u}
-      multiline={longa}
-      numberOfLines={longa ? 5 : 1}
+      // réponse courte aussi sur plusieurs lignes : sur une seule, une phrase plus large que le champ défilait de côté
+      // et il fallait toucher plusieurs fois le bord pour relire son début (leçon 10, question 24, remarque d'une
+      // bêta-testeuse) ; la touche Entrée valide toujours la réponse
+      multiline
+      submitBehavior={longa ? 'newline' : 'blurAndSubmit'}
+      returnKeyType={longa ? 'default' : 'done'}
       accessibilityLabel={`Réponse ${demando.numero}`}
-      // hauteur limitée : au-delà, le texte défile dans le champ, qui garde le curseur visible au-dessus du clavier
-      style={[longa && { minHeight: 110, maxHeight: 200, textAlignVertical: 'top' }, bone && { borderColor: koloroj.verda, borderWidth: 2 }]}
+      // hauteur : tout le texte hors frappe ; pendant la frappe, la place libre au-dessus du clavier (EoEnigo)
+      style={[longa && { minHeight: 110, textAlignVertical: 'top' }, bone && { borderColor: koloroj.verda, borderWidth: 2 }]}
       onBlur={() => registri(valoro)}
       onSubmitEditing={longa ? undefined : () => registri(valoro)}
     />

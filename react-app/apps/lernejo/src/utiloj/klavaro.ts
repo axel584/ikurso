@@ -33,6 +33,24 @@ export function useKlavaroAlteco(): number {
 // Le champ prévient par fokusSxangxo() (EoEnigo) ; l'ouverture du clavier refait la mesure.
 const FOKUSO = 'ikurso.fokuso'
 const SUB_LA_KAMPO = 72 // rangée de lettres accentuées et un peu d'air
+const SUPRE = 120 // en-tête de l'écran (barre d'état comprise) : le haut d'un long champ reste en dessous
+
+// Hauteur maximale d'un long champ pendant la frappe : tout le champ et la rangée de lettres accentuées tiennent entre
+// l'en-tête et le clavier (exercice 40 de la leçon 10, police agrandie : la lettre à écrire, déjà commencée, remplissait
+// la place et la rangée de lettres restait sous le clavier). Hors frappe, le champ montre tout son texte.
+export function useLongaKampoMaks(): number | undefined {
+  const [supro, setSupro] = useState<number | null>(null)
+  useEffect(() => {
+    if (Platform.OS !== 'android') return
+    const montri = Keyboard.addListener('keyboardDidShow', (e) => setSupro(e.endCoordinates.screenY))
+    const kasxi = Keyboard.addListener('keyboardDidHide', () => setSupro(null))
+    return () => {
+      montri.remove()
+      kasxi.remove()
+    }
+  }, [])
+  return supro === null ? undefined : Math.max(90, supro - SUPRE - SUB_LA_KAMPO - 8)
+}
 
 export function fokusSxangxo() {
   if (Platform.OS === 'android') DeviceEventEmitter.emit(FOKUSO)
@@ -51,7 +69,7 @@ export function useMontriFokuson(rulumo: RefObject<ComponentRef<typeof ScrollVie
       kampo.measureInWindow((_x, y, _l, alteco) => {
         const troa = y + alteco + SUB_LA_KAMPO - supro
         // champ plus haut que la place libre (long texte) : on garde son début visible
-        const maks = Math.max(0, y - 120)
+        const maks = Math.max(0, y - SUPRE)
         if (troa > 0) rulumo.current?.scrollTo({ y: deSupre.current + Math.min(troa, maks), animated: true })
       })
     }

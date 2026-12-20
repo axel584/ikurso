@@ -177,6 +177,24 @@ test('contenu : sons des leçons par le lecteur de l’application, liens et ima
   await expect.poll(() => bildo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
 })
 
+test('une image du contenu s’ouvre en plein écran pour être agrandie (annonce du chaton, 10.4)', async ({ page }) => {
+  await ensaluti(page)
+  await page.goto('lernejo/sekcio/463')
+  const kato = page.locator('.zomebla img[src$="annonce-chat-noir.jpg"]')
+  await expect(kato).toBeVisible() // dans son cadre à loupe
+  await kato.click()
+  await expect(page).toHaveURL(/lernejo\/bildo\?/)
+  const granda = page.locator('img[src$="annonce-chat-noir.jpg"]:not(.responsive-img)') // la section reste dessous
+  await expect(granda).toBeVisible()
+  // double appui sur le cadre (il reçoit les gestes, pas l'image) : agrandie autour du doigt, puis revenue à la taille de l'écran
+  const kadro = (await granda.boundingBox())!
+  const centro = [kadro.x + kadro.width / 2, kadro.y + kadro.height / 2] as const
+  await page.mouse.dblclick(...centro)
+  await expect(granda).toHaveCSS('transform', /matrix\(2\.5, 0, 0, 2\.5/)
+  await page.mouse.dblclick(...centro)
+  await expect(granda).toHaveCSS('transform', /matrix\(1, 0, 0, 1, 0, 0\)|none/)
+})
+
 test('révision du vocabulaire dans l’application', async ({ page }) => {
   await ensaluti(page)
   await page.goto('lernejo/sekcio/3')

@@ -60,6 +60,7 @@ export default function LernantoArangxo() {
     >
       <Stack.Screen name="(langetoj)" options={{ headerShown: false, contentStyle: { backgroundColor: koloroj.fono } }} />
       <Stack.Screen name="konfirmi" options={{ title: 'Votre compte' }} />
+      <Stack.Screen name="bildo" options={{ title: 'Image', contentStyle: { backgroundColor: '#000' } }} />
     </Stack>
     </>
   )

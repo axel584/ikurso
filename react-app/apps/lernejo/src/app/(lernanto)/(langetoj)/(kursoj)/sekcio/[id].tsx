@@ -48,6 +48,9 @@ export default function Sekcio() {
   const malfermi = useCallback(async (url: string) => {
     await Linking.openURL(url)
   }, [])
+  const agrandi = useCallback(async (url: string, alt: string) => {
+    router.push({ pathname: '/bildo', params: { url, alt } })
+  }, [])
 
   function iri(sekva: number | null) {
     if (sekva) {
@@ -109,6 +112,7 @@ export default function Sekcio() {
                       radiko={RADIKO}
                       ludi={ludi}
                       malfermi={malfermi}
+                      agrandi={agrandi}
                       // pas de défilement dans le morceau : scrollEnabled pour iOS, nestedScrollEnabled pour Android
                       // (vrai par défaut : la WebView y garde le geste et la page ne défile plus).
                       // matchContents donne au cadre la hauteur ET la largeur mesurées de la page ; la largeur reste

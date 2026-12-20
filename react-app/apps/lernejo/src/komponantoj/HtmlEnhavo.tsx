@@ -1,7 +1,7 @@
 'use dom'
 // Morceau HTML d'une section, tel qu'il est en base : DOM component Expo, donc une WebView sur le téléphone
 // et du HTML ordinaire sur le web. Les sons (liens .mp3) passent par le lecteur de l'application, les autres
-// liens s'ouvrent dans le navigateur.
+// liens s'ouvrent dans le navigateur. Une image touchée s'ouvre en plein écran, à agrandir avec deux doigts (agrandi).
 import { useEffect, useMemo, useRef } from 'react'
 import type { DOMProps } from 'expo/dom'
 
@@ -10,10 +10,11 @@ type Props = {
   radiko: string
   ludi: (url: string) => Promise<void>
   malfermi: (url: string) => Promise<void>
+  agrandi?: (url: string, alt: string) => Promise<void>
   dom?: DOMProps
 }
 
-export default function HtmlEnhavo({ html, radiko, ludi, malfermi }: Props) {
+export default function HtmlEnhavo({ html, radiko, ludi, malfermi, agrandi }: Props) {
   const ujo = useRef<HTMLDivElement>(null)
   // adresses relatives à la racine du site, comme $vojo dans montriLecioneron()
   const absoluta = useMemo(() => {
@@ -26,13 +27,20 @@ export default function HtmlEnhavo({ html, radiko, ludi, malfermi }: Props) {
     if (!elemento) return
     spacoj(elemento)
     linioj(elemento)
-  }, [absoluta])
+    if (agrandi) zomeblaj(elemento)
+  }, [absoluta, agrandi])
 
   useEffect(() => {
     const elemento = ujo.current
     if (!elemento) return
     elemento.querySelectorAll('a.sm2_button').forEach((a) => a.setAttribute('aria-label', 'Écouter'))
     const klako = (e: MouseEvent) => {
+      const bildo = (e.target as Element).closest('.zomebla')?.querySelector('img')
+      if (bildo && agrandi) {
+        e.preventDefault()
+        agrandi(bildo.src, bildo.alt)
+        return
+      }
       const ligilo = (e.target as Element).closest('a')
       const href = ligilo?.getAttribute('href')
       if (!href || href.startsWith('#')) return
@@ -45,7 +53,7 @@ export default function HtmlEnhavo({ html, radiko, ludi, malfermi }: Props) {
     }
     elemento.addEventListener('click', klako)
     return () => elemento.removeEventListener('click', klako)
-  }, [absoluta, ludi, malfermi])
+  }, [absoluta, ludi, malfermi, agrandi])
 
   return (
     <>
@@ -86,6 +94,30 @@ function spacoj(elemento: HTMLElement) {
     const nova = t.data.replace(/ ([:;?!»])/g, ' $1').replace(/« /g, '« ')
     if (nova !== t.data) t.data = nova
   }
+}
+
+// Images à agrandir (annonce du chaton perdu en 10.4, cartes postales…) : celles qui ne sont pas dans un lien et qui
+// s'affichent sur plus de 120 px de large, entourées d'un cadre qui porte une petite loupe dans le coin.
+function zomeblaj(elemento: HTMLElement) {
+  elemento.querySelectorAll('img').forEach((img) => {
+    if (img.closest('a, .zomebla')) return
+    const meti = () => {
+      if (img.closest('.zomebla') || img.getBoundingClientRect().width < 120) return
+      const ujo = document.createElement('span')
+      ujo.className = 'zomebla'
+      // image flottante d'un récit de PP (flot-d s-40…) : le cadre flotte à sa place, l'image le remplit
+      const flosado = Array.from(img.classList).filter((c) => /^(flot-[dg]|s-\d+)$/.test(c))
+      if (flosado.length > 0) {
+        img.classList.remove(...flosado)
+        ujo.classList.add(...flosado)
+        img.style.width = '100%'
+      }
+      img.replaceWith(ujo)
+      ujo.appendChild(img)
+    }
+    if (img.complete) meti()
+    else img.addEventListener('load', meti, { once: true })
+  })
 }
 
 // Grille du site sur un écran de téléphone : les colonnes d'une ligne (col s1 + s5 + s2 + s2 + s2, ou s2 « Énoncé : »
@@ -207,6 +239,9 @@ ${kolumnoj('s')}
 .ikurso-enhavo .ikono{margin-right:.35em}
 .ikurso-enhavo .creditphoto{font-size:.7rem;margin-top:0}
 .ikurso-enhavo .responsive-img{max-width:100%;height:auto}
+.ikurso-enhavo .zomebla{position:relative;display:inline-block;max-width:100%;cursor:zoom-in}
+.ikurso-enhavo .zomebla img{display:block}
+.ikurso-enhavo .zomebla::after{content:"🔍";position:absolute;right:6px;bottom:6px;width:1.8em;height:1.8em;line-height:1.8em;text-align:center;font-size:16px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 1px 3px rgba(0,0,0,.4);pointer-events:none}
 /* images des récits de PP (.rakonto), comme style/ikurso.css sur téléphone : flottantes à droite (flot-d) ou à gauche
    (flot-g), largeur s-NN % ; les marges négatives écrites dans la page (pour la marge du site) sortaient de l'écran */
 .ikurso-enhavo .rakonto::after{content:"";display:block;clear:both}

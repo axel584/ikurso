@@ -742,6 +742,90 @@ $("#novigi_pasvorton_sendi_button").click(function () {
     	});
 	});
 
+	// Aide de l'IA (korektiLecionon.php) : le brouillon remplit le formulaire, le correcteur relit puis envoie lui-même
+	function iaHelpoMesagxo(teksto) {
+		$("#ia_helpo_mesagxo").text(teksto);
+	}
+	function iaHelpoFino(teksto) {
+		$("#iaHelpo_button, #registriKorektadon_button").removeClass("disabled");
+		iaHelpoMesagxo(teksto);
+	}
+	// éditeur Trumbowyg : contenu remplacé et bloc déplié, pour que le correcteur voie ce qu'il doit relire
+	function iaHelpoPlenigi($kampo, html) {
+		$kampo.trumbowyg("html", html || "");
+		var $listo = $kampo.closest(".collapsible");
+		if (html && $listo.length) { $listo.collapsible("open", 0); }
+	}
+	function iaHelpoMontri(korektado) {
+		$.each(korektado.respondoj, function(i, r) {
+			// une réponse déjà acceptée par la correction automatique n'a pas de commentaire à remplir
+			var $korekto = $("textarea[name='korekto" + r.id + "']");
+			if (!$korekto.length) { return; }
+			iaHelpoPlenigi($korekto, r.korekto);
+			$("input[type='checkbox'][name='bonaRespondo" + r.id + "']").prop("checked", r.gxusta);
+			if (r.poentoj !== null) {
+				$("#noto" + r.id).val(String(r.poentoj)).formSelect();
+				$korekto.closest(".collapsible").collapsible("open", 0);
+			}
+		});
+		iaHelpoPlenigi($("textarea[name='konkludo']"), korektado.konkludo);
+		iaHelpoFino("La correction est préparée : relisez-la, modifiez-la si besoin, puis envoyez-la à l'élève en bas de la page. L'IA peut se tromper.");
+	}
+	function iaHelpoRicevi(respondo, restas) {
+		if (respondo.stato === "farita") {
+			iaHelpoMontri(respondo.korektado);
+		} else if (respondo.stato === "atendas" && restas > 0) {
+			setTimeout(function() { iaHelpoDemandi(restas - 1); }, 5000);
+		} else {
+			iaHelpoFino(respondo.mesagxo || "L'IA n'a pas répondu. Réessayez dans quelques minutes.");
+		}
+	}
+	function iaHelpoDatumoj() {
+		return {studanto_id: $("#iaHelpo_button").data("studanto"), leciono_id: $("#iaHelpo_button").data("leciono_id")};
+	}
+	function iaHelpoEraro(jqXHR) {
+		iaHelpoFino((jqXHR.responseJSON && jqXHR.responseJSON.mesagxo) || "L'IA n'a pas répondu. Réessayez dans quelques minutes.");
+	}
+	// état de la demande en cours, toutes les 5 secondes
+	function iaHelpoDemandi(restas) {
+		$.ajax({url: $cheminAbsolu + "ajax/petiIaHelpon.php", type: "GET", dataType: "json", cache: false, data: iaHelpoDatumoj()})
+			.done(function(respondo) { iaHelpoRicevi(respondo, restas); })
+			.fail(iaHelpoEraro);
+	}
+	function iaHelpoPeti() {
+		$("#ia_helpo_konfirmo").remove();
+		// pas d'envoi pendant la préparation : la correction partirait à moitié remplie
+		$("#iaHelpo_button, #registriKorektadon_button").addClass("disabled");
+		iaHelpoMesagxo("L'IA prépare la correction, cela peut prendre une minute ou deux…");
+		$.ajax({url: $cheminAbsolu + "ajax/petiIaHelpon.php", type: "POST", dataType: "json", data: iaHelpoDatumoj()})
+			.done(function(respondo) { iaHelpoRicevi(respondo, 72); })
+			.fail(function(jqXHR) {
+				// délai dépassé en route (504, connexion coupée) : la préparation continue sur le serveur
+				if (jqXHR.status === 0 || jqXHR.status === 502 || jqXHR.status === 504) {
+					setTimeout(function() { iaHelpoDemandi(72); }, 5000);
+				} else {
+					iaHelpoEraro(jqXHR);
+				}
+			});
+	}
+	$("#iaHelpo_button").click(function() {
+		if ($(this).hasClass("disabled")) { return; }
+		var plena = $("#chefa_form textarea[name^='korekto'], #chefa_form textarea[name='konkludo']").filter(function() {
+			return $("<div>").html($(this).trumbowyg("html")).text().trim() !== "";
+		}).length > 0;
+		if (!plena) {
+			iaHelpoPeti();
+			return;
+		}
+		$("#ia_helpo_konfirmo").remove();
+		$("<div id='ia_helpo_konfirmo' class='card-panel amber lighten-5' role='alert'></div>")
+			.append($("<p></p>").text("Vous avez déjà écrit des commentaires ou une conclusion. L'IA va les remplacer."))
+			.append($("<button type='button' class='btn waves-effect waves-light light-blue darken-1'>Remplacer</button>").click(iaHelpoPeti))
+			.append(" ")
+			.append($("<button type='button' class='btn-flat waves-effect'>Annuler</button>").click(function() { $("#ia_helpo_konfirmo").remove(); }))
+			.appendTo("#ia_helpo");
+	});
+
   // on voudrait que quand on coche la case verte, ca mette le maximum de points
   $('input[name^="bonaRespondo"]').change(function() {
     $name = $(this).attr('name');

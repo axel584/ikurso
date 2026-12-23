@@ -1,5 +1,6 @@
 <?php
-// AgordojAPI.php - Préférences d'envoi des mails non sollicités (#920).
+// AgordojAPI.php - Réglages par personne (personoj_agordoj) : préférences d'envoi des mails non sollicités (#920)
+// et droits donnés par un administrateur (RAJTIGOJ).
 // Une ligne par personne et par réglage, toujours présente : rajto = 1 si la personne reçoit le mail.
 
 class AgordojAPI {
@@ -10,12 +11,18 @@ class AgordojAPI {
         "REVIZIO" => "les rappels quand des mots de vocabulaire sont à réviser",
     );
 
+    // Droits donnés par un administrateur (administri.php), jamais par défaut ni par un lien de mail :
+    // une personne sans ligne ne les a pas.
+    const IA_HELPO = "IA_HELPO"; // un correcteur peut faire préparer ses corrections par l'IA (IaHelpoAPI)
+    const RAJTIGOJ = array(self::IA_HELPO);
+
     private $bdd;
 
     public function __construct(PDO $bdd) {
         $this->bdd = $bdd;
     }
 
+    // préférence de mail (celles qu'un lien de désinscription peut changer)
     public static function ekzistas(string $agordo): bool {
         return array_key_exists($agordo, self::AGORDOJ);
     }
@@ -30,7 +37,7 @@ class AgordojAPI {
 
     // [réglage => bool] ; un réglage sans ligne compte comme refusé.
     public function legi(int $persono_id): array {
-        $agordoj = array_fill_keys(array_keys(self::AGORDOJ), false);
+        $agordoj = array_fill_keys(array_merge(array_keys(self::AGORDOJ), self::RAJTIGOJ), false);
         $demando = $this->bdd->prepare("SELECT agordo, rajto FROM personoj_agordoj WHERE persono_id = ?");
         $demando->execute(array($persono_id));
         foreach ($demando->fetchAll(PDO::FETCH_ASSOC) as $vico) {
@@ -49,7 +56,7 @@ class AgordojAPI {
     // Modifie un réglage. Renvoie true si la valeur a changé.
     // personoj.stop_rappel est tenu à jour tant que l'ancien code peut revenir.
     public function sxangxi(int $persono_id, string $agordo, bool $rajto): bool {
-        if (!self::ekzistas($agordo)) {
+        if (!self::ekzistas($agordo) && !in_array($agordo, self::RAJTIGOJ, true)) {
             return false;
         }
         $antauxe = $this->havasRajton($persono_id, $agordo);

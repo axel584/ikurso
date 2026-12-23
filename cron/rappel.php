@@ -89,6 +89,14 @@ function iaHtml(array $ia, string $radiko): string {
 		}
 		$teksto .= "</ul>";
 	}
+	if ($ia["helpoj"]) {
+		$teksto .= "<p>Corrections préparées par l'IA pour un correcteur :</p><ul>";
+		foreach ($ia["helpoj"] as $f) {
+			$teksto .= "<li>".$h($f["enirnomo"])." : ".(int)$f["faritaj"].", ".number_format((float)$f["kosto"], 4, ",", " ")." $"
+				.($f["malsukcesoj"] > 0 ? " (échecs : ".(int)$f["malsukcesoj"].")" : "")."</li>";
+		}
+		$teksto .= "</ul>";
+	}
 	return $teksto;
 }
 

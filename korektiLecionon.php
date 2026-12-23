@@ -74,7 +74,15 @@ if (!$aucuneLeciono) {
 		}
 		echo "</div></div>";
 	}
+	// brouillon préparé par l'IA, pour les correcteurs à qui un administrateur a donné ce droit
+	require_once "api/IaHelpoAPI.php";
+	if ($leciono_id && (new IaHelpoAPI($bdd, IaKorektadoAPI::elAgordoj($bdd)))->rajtas($persono, $studanto_id, (int)$leciono_id)) {
 ?>
+		<div id="ia_helpo" class="card-panel">
+			<button type="button" id="iaHelpo_button" class="waves-effect waves-light btn light-blue darken-1" data-leciono_id="<?=(int)$leciono_id?>" data-studanto="<?=$studanto_id?>">Préparer la correction avec l'IA</button>
+			<p id="ia_helpo_mesagxo" role="status">L'IA remplit les commentaires et la conclusion. Rien n'est envoyé à l'élève avant que vous ayez relu et envoyé la correction.</p>
+		</div>
+<?php } ?>
 		<p class="parto"><strong>Introduction</strong></p>
 
 		<ul class="collapsible expandable">

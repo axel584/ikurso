@@ -107,9 +107,47 @@ class IaKorektadoAPI {
             ->execute(array($persono_id, $leciono_id));
     }
 
-    // Dépense du jour (dollars), essais ratés compris.
+    // Dépense du jour (dollars), essais ratés et aide aux correcteurs (IaHelpoAPI) compris.
     public function tagaKosto(): float {
-        return (float)$this->bdd->query("SELECT COALESCE(SUM(kosto), 0) FROM ia_korektadoj WHERE lasta_provo >= CURDATE()")->fetchColumn();
+        return (float)$this->bdd->query("SELECT (SELECT COALESCE(SUM(kosto), 0) FROM ia_korektadoj WHERE lasta_provo >= CURDATE())
+            + (SELECT COALESCE(SUM(kosto), 0) FROM ia_helpoj WHERE kreita >= CURDATE())")->fetchColumn();
+    }
+
+    public function limoAtingita(): bool {
+        return $this->tagaKosto() >= $this->tagaLimo;
+    }
+
+    public function modelo(): string {
+        return $this->modelo;
+    }
+
+    // Brouillon de correction pour un correcteur (IaHelpoAPI) : rien n'est enregistré dans la leçon, aucun mail.
+    // Renvoie ['korektado' => null ou ['respondoj' => [['id' => respondoj.id, 'gxusta', 'korekto' (HTML), 'poentoj']…],
+    // 'konkludo' (HTML)], 'eraro' => ?string, 'kosto' => dollars, 'sekundoj' => ?float].
+    public function malneto(int $persono_id, int $leciono_id): array {
+        $rezulto = array("korektado" => null, "eraro" => null, "kosto" => 0.0, "sekundoj" => null);
+        try {
+            if ($this->sxlosilo === null) {
+                throw new RuntimeException("pas de clé OpenRouter (\$OPENROUTER_KEY dans config.php)");
+            }
+            $leciono = $this->leciono($persono_id, $leciono_id);
+            if ($leciono === null) {
+                throw new RuntimeException("aucune réponse à corriger");
+            }
+            $respondo = $this->peti($leciono["por_modelo"]);
+            $rezulto["kosto"] = $this->kosto($respondo["respondo"]);
+            $rezulto["sekundoj"] = $respondo["sekundoj"];
+            $korektado = $this->analizi($respondo["respondo"], $leciono["mapo"]);
+        } catch (RuntimeException $e) {
+            $rezulto["eraro"] = $e->getMessage();
+            return $rezulto;
+        }
+        $respondoj = array();
+        foreach ($this->datumoj($leciono["mapo"], $korektado) as $respondo_id => $k) {
+            $respondoj[] = array("id" => $respondo_id) + $k;
+        }
+        $rezulto["korektado"] = array("respondoj" => $respondoj, "konkludo" => self::konkludoHtml($korektado));
+        return $rezulto;
     }
 
     // Corrige les leçons en attente, les plus anciennes d'abord. Renvoie une ligne de compte rendu par leçon.
@@ -126,7 +164,7 @@ class IaKorektadoAPI {
             return array("pas de clé OpenRouter (\$OPENROUTER_KEY dans config.php)");
         }
         foreach ($vicoj as $vico) {
-            if ($this->tagaKosto() >= $this->tagaLimo) {
+            if ($this->limoAtingita()) {
                 $raporto[] = "plafond du jour atteint (".$this->tagaLimo." \$) : les leçons suivantes attendent demain";
                 $this->averti("plafond-".date("Y-m-d"), "Correction par IA : plafond du jour atteint",
                     "<p>La dépense du jour a atteint le plafond de ".$this->tagaLimo." \$ (\$IA_TAGA_LIMO dans config.php). "
@@ -278,7 +316,7 @@ class IaKorektadoAPI {
     }
 
     // Appel à OpenRouter. Renvoie ['respondo' => réponse décodée, 'sekundoj' => durée] ; RuntimeException en cas d'erreur.
-    private function peti(array $por_modelo): array {
+    protected function peti(array $por_modelo): array {
         $korpo = array(
             "model" => $this->modelo,
             "messages" => array(
@@ -358,9 +396,10 @@ class IaKorektadoAPI {
         return array("respondoj" => $respondoj, "konkludo" => $korektado["konkludo"]);
     }
 
-    private function registri(array $leciono, array $korektado, int $persono_id, int $leciono_id): void {
+    // La correction du modèle telle que l'attend KorektadoAPI : [respondoj.id => ['gxusta', 'korekto', 'poentoj']].
+    private function datumoj(array $mapo, array $korektado): array {
         $datumoj = array();
-        foreach ($leciono["mapo"] as $id => $m) {
+        foreach ($mapo as $id => $m) {
             $k = $korektado["respondoj"][$id];
             $datumoj[$m["respondo_id"]] = array(
                 "gxusta" => $k["gxusta"],
@@ -368,9 +407,17 @@ class IaKorektadoAPI {
                 "poentoj" => self::poentoj($m["poentoj"], $k),
             );
         }
-        $konkludo = trim($korektado["konkludo"]) === "" ? null : "<p>".self::alHtml($korektado["konkludo"])."</p>";
+        return $datumoj;
+    }
+
+    private static function konkludoHtml(array $korektado): ?string {
+        return trim($korektado["konkludo"]) === "" ? null : "<p>".self::alHtml($korektado["konkludo"])."</p>";
+    }
+
+    private function registri(array $leciono, array $korektado, int $persono_id, int $leciono_id): void {
         (new KorektadoAPI($this->bdd, $this->urlracine))->registri($this->korektanto(), $persono_id, $leciono["kurso"],
-            $leciono["numero"], $leciono_id, $datumoj, self::ENKONDUKO, $konkludo, true, "novakorektadoIA.html");
+            $leciono["numero"], $leciono_id, $this->datumoj($leciono["mapo"], $korektado),
+            self::ENKONDUKO, self::konkludoHtml($korektado), true, "novakorektadoIA.html");
         // dernière leçon (l'examen) : le cours est fini, comme le ferait le correcteur depuis miajlernantoj.php
         $fino = new KursaFinoAPI($this->bdd);
         if ($fino->cxuLasta($leciono_id)) {

@@ -494,6 +494,25 @@ Une ligne par leçon envoyée au compte `ia-korektanto` (#1130, `api/IaKorektado
 
 ---
 
+### `ia_helpoj` — Corrections préparées par l'IA pour un correcteur
+
+Une ligne par demande (`api/IaHelpoAPI.php`, `sql/95`). InnoDB. Le correcteur doit avoir le réglage `IA_HELPO` dans `personoj_agordoj` (donné dans `administri.php`, absent par défaut). Le brouillon remplit le formulaire de `korektiLecionon.php` ; rien n'est écrit dans la leçon avant l'envoi par le correcteur.
+
+| Colonne | Type | Description |
+|---|---|---|
+| `id` | INT PK AUTO_INCREMENT | Identifiant |
+| `korektanto_id` | INT NOT NULL | Correcteur qui a demandé l'aide |
+| `persono_id`, `leciono_id` | INT NOT NULL | Élève et leçon |
+| `stato` | VARCHAR(12) | `atendas` (en cours), `farita`, `malsukcesis` |
+| `modelo` | VARCHAR(100) | Modèle OpenRouter |
+| `kosto` | DECIMAL(10,6) | Coût en dollars, compté dans le plafond du jour |
+| `sekundoj` | DECIMAL(6,1) | Durée de l'appel |
+| `eraro` | TEXT | Erreur (le correcteur voit un message générique) |
+| `korektado` | MEDIUMTEXT | Brouillon (JSON), effacé après un jour |
+| `kreita` | DATETIME NOT NULL | Demande |
+
+---
+
 ### `korektadaj_elektoj` — Mode de correction choisi par l'élève
 
 Une ligne par élève et par cours (#627, `api/KorektadaElektoAPI.php`, `sql/63`) : le choix fait à la fin de la première leçon du cours, sur le site (`webui.inc.php`) ou dans l'application (`Resumo.korektado`), ou changé depuis le profil. InnoDB.

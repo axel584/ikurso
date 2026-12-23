@@ -56,6 +56,11 @@ class StatistikojAPI {
             "atendas" => (int)$unu("SELECT COUNT(*) FROM ia_korektadoj WHERE stato = 'atendas'"),
             "cxiuj_faritaj" => (int)$unu("SELECT COUNT(*) FROM ia_korektadoj WHERE stato = 'farita'"),
             "cxiuj_kosto" => (float)$unu("SELECT COALESCE(SUM(kosto), 0) FROM ia_korektadoj"),
+            // brouillons préparés pour les correcteurs (IaHelpoAPI)
+            "helpoj" => $this->bdd->query("SELECT k.enirnomo, SUM(h.stato = 'farita') AS faritaj, SUM(h.stato <> 'farita') AS malsukcesoj,
+                    SUM(h.kosto) AS kosto
+                FROM ia_helpoj h JOIN personoj k ON k.id = h.korektanto_id
+                WHERE h.kreita ".$hieraux." GROUP BY k.id, k.enirnomo ORDER BY k.enirnomo")->fetchAll(PDO::FETCH_ASSOC),
             "korektitaj" => (int)$unu("SELECT COUNT(*) FROM personoj_lecionoj WHERE korektita = 1 AND dato ".$hieraux),
         );
     }

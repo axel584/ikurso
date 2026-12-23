@@ -161,6 +161,12 @@ include "pagxkapo.inc.php";
 							<label><input type="checkbox" class="filled-in" name="rappel" <?php if ($agordoj["RAPPEL"]) { echo "checked"; } ?>><span>rappels</span></label>
 							<label><input type="checkbox" class="filled-in" name="saviezvous" <?php if ($agordoj["SAVIEZVOUS"]) { echo "checked"; } ?>><span>le saviez-vous</span></label>
 						</div>
+<?php if ($administranto && in_array($celpersono["rajtoj"], array("K", "A"), true)) { ?>
+						<div class="col s12 m6">
+							<span class="grey-text">Correction</span><br>
+							<label><input type="checkbox" class="filled-in" name="ia_helpo" <?php if ($agordoj[AgordojAPI::IA_HELPO]) { echo "checked"; } ?>><span>aide de l’IA pour corriger</span></label>
+						</div>
+<?php } ?>
 						<div class="input-field col s12">
 							<textarea id="kialo" name="kialo" class="materialize-textarea"><?php echo h(stripslashes((string)$celpersono["kialo"])); ?></textarea>
 							<label for="kialo">Commentaire de l’élève</label>

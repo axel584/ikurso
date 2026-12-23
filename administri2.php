@@ -101,6 +101,11 @@ if ($celpersono_id!="" && isset($_POST["celenirnomo"])) {
          protokolo($celpersono_id, "MALABONO", $celpersono["enirnomo"].($rajto ? " reçoit de nouveau " : " ne reçoit plus ").$agordo." (administrateur ".$persono["enirnomo"].")");
       }
    }
+   // aide de l'IA pour corriger (IaHelpoAPI) : seulement pour un correcteur ou un administrateur
+   $iaHelpo = isset($_POST["ia_helpo"]) && in_array($rajtoj, array("K", "A"), true);
+   if ($agordojAPI->sxangxi((int)$celpersono_id, AgordojAPI::IA_HELPO, $iaHelpo)) {
+      protokolo($celpersono_id, "AIDE IA", $celpersono["enirnomo"].($iaHelpo ? " reçoit" : " perd")." l'aide de l'IA pour corriger (administrateur ".$persono["enirnomo"].")");
+   }
 }
 
 if ($celpersono["naskigxdato"]!=$naskigxdato_jaro."-".$naskigxdato_monato."-".$naskigxdato_tago) { 

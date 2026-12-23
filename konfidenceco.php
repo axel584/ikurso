@@ -36,7 +36,7 @@ include "pagxkapo.inc.php";
 
 			<h2>Où sont vos données</h2>
 			<p>Sur un serveur qui appartient à l’association Espéranto-France, situé en France. Sur le site, la mesure d’audience utilise Matomo, installé sur le serveur de l’association&nbsp;: les visites ne sont transmises à aucune autre société. Le formulaire de contact utilise reCAPTCHA de Google contre les envois automatiques. Le bouton «&nbsp;Continuer avec Google&nbsp;» est affiché par Google&nbsp;: le script de Google n’est chargé qu’à l’ouverture des fenêtres de connexion ou d’inscription et sur la page d’inscription, jamais une fois connecté.</p>
-			<p><strong>Correction par intelligence artificielle.</strong> Certaines leçons peuvent être corrigées par un modèle d’intelligence artificielle plutôt que par un correcteur bénévole&nbsp;; le mail de correction l’indique alors. Pour cela, le texte de la leçon et vos réponses sont envoyés à OpenRouter, une société américaine qui les transmet au fournisseur du modèle (Anthropic, ou une plateforme qui héberge ses modèles comme Google Cloud ou Microsoft Azure). Votre nom, votre identifiant et votre adresse e-mail ne sont pas envoyés&nbsp;; seul ce que vous avez écrit dans vos réponses l’est. Nous demandons des fournisseurs qui ne gardent pas ces données pour entraîner leurs modèles. La correction obtenue est ensuite enregistrée sur notre serveur, comme celle d’un correcteur.</p>
+			<p><strong>Correction par intelligence artificielle.</strong> Certaines leçons peuvent être corrigées par un modèle d’intelligence artificielle plutôt que par un correcteur bénévole&nbsp;; le mail de correction l’indique alors. Un correcteur bénévole peut aussi s’aider de l’IA pour préparer sa correction, qu’il relit avant de vous l’envoyer. Pour cela, le texte de la leçon et vos réponses sont envoyés à OpenRouter, une société américaine qui les transmet au fournisseur du modèle (Anthropic, ou une plateforme qui héberge ses modèles comme Google Cloud ou Microsoft Azure). Votre nom, votre identifiant et votre adresse e-mail ne sont pas envoyés&nbsp;; seul ce que vous avez écrit dans vos réponses l’est. Nous demandons des fournisseurs qui ne gardent pas ces données pour entraîner leurs modèles. La correction obtenue est ensuite enregistrée sur notre serveur, comme celle d’un correcteur.</p>
 			<p>Dans l’application, vos jetons de connexion sont gardés dans le stockage sécurisé du téléphone. L’application n’utilise ni publicité, ni outil de mesure d’audience, ni localisation.</p>
 
 			<h2>Combien de temps</h2>
@@ -50,7 +50,7 @@ include "pagxkapo.inc.php";
 			</ul>
 			<p>Pour toute question, ou pour exercer vos droits d’accès, de rectification, d’effacement ou d’opposition, écrivez-nous à l’adresse ci-dessus. Vous pouvez aussi adresser une réclamation à la CNIL (cnil.fr).</p>
 
-			<p class="noto">Dernière mise à jour&nbsp;: 11 novembre 2026.</p>
+			<p class="noto">Dernière mise à jour&nbsp;: 23 décembre 2026.</p>
 		</article>
 	</div>
 <?php include "pagxpiedo.inc.php";?>

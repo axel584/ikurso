@@ -85,10 +85,10 @@ while ($row=$result->fetch()) {
 			}
 		echo "<br/>\n";
 		if ($row2["gxusta"]==1) {
-			echo "<span style=\"color:green\">".nl2br($row2["respondo"])."</span></p>\n";
+			echo "<span class=\"lernanta-respondo bona\">".nl2br($row2["respondo"])."</span></p>\n";
 			if ($row2['korekto']) { echo "<div class='card green lighten-4 card-content'>".$row2['korekto']."</div>";}			
 		} else {
-			echo "<span style=\"color:blue\">".nl2br($row2["respondo"])."</span></p>\n";
+			echo "<span class=\"lernanta-respondo\">".nl2br($row2["respondo"])."</span></p>\n";
 			if ($row2['korekto']) { echo "<div class='card green lighten-4 card-content'>".$row2['korekto']."</div>";}
 		}
 }

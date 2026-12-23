@@ -135,7 +135,7 @@ while ($row=$result->fetch()) {
 				echo "<input type='hidden' name='noto".$row2["respondo_id"]."' value='".$row2["poentoj"]."'/>";
 				echo "<input type='hidden' name='bonaRespondo".$row2["respondo_id"]."' value='on'/>";
 			}
-			echo "<p class=\"respondo\"><span style=\"color:green\">".$row2["respondo"]."</span>";
+			echo "<p class=\"respondo\"><span class=\"lernanta-respondo bona\">".$row2["respondo"]."</span>";
 			echo "</p>\n";	
 		} else {
 			if ($row2["poentoj"]) {
@@ -147,7 +147,7 @@ while ($row=$result->fetch()) {
 			}
 			echo "<ul class=\"collapsible expandable\"><li>\n";
 			echo "<div class=\"collapsible-header\"><i class=\"material-icons blue-text text-darken-2\">edit</i>";
-			echo "<span style=\"color:blue\">".nl2br($row2["respondo"])."</span>";
+			echo "<span class=\"lernanta-respondo\">".nl2br($row2["respondo"])."</span>";
 			
 			echo "</div>\n";
 			echo "<div class=\"collapsible-body\"><span>";

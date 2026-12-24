@@ -4598,3 +4598,4 @@ UPDATE `ekzerceroj` SET `normaligita` = 'eksprezidantino|eksprezidentino|eksland
 --- Cours élémentaire, leçon 3 : « à vélo » au lieu de « en vélo » (section 3.5 et vocabulaire) : voir sql/93-a-velo.sql
 --- Paŝoj al plena posedo, leçon 6 : corrigés types des questions 18, 24, 25 (participes) et 32 (kia, plus kian) : voir sql/94-pp-6-korektoj.sql
 --- Aide de l'IA pour les correcteurs (réglage IA_HELPO de personoj_agordoj, table ia_helpoj) : voir sql/95-ia-helpo.sql
+--- Gerda malaperis, leçon 26 (examen A2), compréhension orale : « Delapunto » → « Delaponto » dans la question 7 (ekzercero 2282) : voir sql/96-delaponto.sql

@@ -4600,3 +4600,4 @@ UPDATE `ekzerceroj` SET `normaligita` = 'eksprezidantino|eksprezidentino|eksland
 --- Aide de l'IA pour les correcteurs (réglage IA_HELPO de personoj_agordoj, table ia_helpoj) : voir sql/95-ia-helpo.sql
 --- Gerda malaperis, leçon 26 (examen A2), compréhension orale : « Delapunto » → « Delaponto » dans la question 7 (ekzercero 2282) : voir sql/96-delaponto.sql
 --- Cours élémentaire, leçon 4 : réponses acceptées de la question « Ĉu lia edzino estas la patrino de via amiko? » (ekzercero 100, « amiko » et non « amikino ») : voir sql/97-lec04-phrase-30.sql
+--- Cours élémentaire, « Premier récit et vocabulaire » (lecionero 56) : « un second récit » au lieu de « en second récit » : voir sql/98-second-recit.sql
